@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080808">
+    <title>Muxa Kalashnikov</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body>
+
+    <div class="background"></div>
+    <div class="background-overlay"></div>
+
+    <header class="header">
+        <a href="#home" class="logo">MK.</a>
+
+        <div class="header-controls">
+            <button id="languageBtn" class="glass-button">EN</button>
+            <button id="menuBtn" class="glass-button menu-button">☰</button>
+        </div>
+    </header>
+
+    <nav id="navigation" class="navigation">
+        <a href="#home" data-ru="Главная" data-en="Home">Главная</a>
+        <a href="#about" data-ru="Обо мне" data-en="About">Обо мне</a>
+        <a href="#interests" data-ru="Интересы" data-en="Interests">Интересы</a>
+        <a href="#socials" data-ru="Социальные сети" data-en="Socials">Социальные сети</a>
+        <a href="#memories" data-ru="Воспоминания" data-en="Memories">Воспоминания</a>
+        <a href="#contacts" data-ru="Контакты" data-en="Contacts">Контакты</a>
+    </nav>
+
+    <main>
+
+        <section id="home" class="hero">
+            <div class="hero-content">
+                <p class="hero-subtitle">PERSONAL WEBSITE</p>
+
+                <h1 class="hero-title">Muxa Kalashnikov</h1>
+
+                <h2 class="hero-tagline">THE WORLD IS MINE.</h2>
+
+                <a href="#about" class="glass-button hero-button"
+                   data-ru="Узнать больше" data-en="Discover more">
+                    Узнать больше
+                </a>
+            </div>
+
+            <div class="hero-bottom">
+                <span>© MUXA 2027</span>
+                <span>EST. 1316</span>
+            </div>
+        </section>
+
+        <section id="about" class="content-section">
+            <div class="section-label">01 / ABOUT</div>
+            <h2 data-ru="Обо мне" data-en="About me">Обо мне</h2>
+
+            <div class="glass-card">
+                <p data-ru="Меня зовут Муха. Я интересуюсь технологиями, музыкой, дизайном и цифровым миром. Этот сайт — моё личное пространство."
+                   data-en="My name is Muxa. I'm interested in technology, music, design and the digital world. This website is my personal space.">
+                    Меня зовут Муха. Я интересуюсь технологиями, музыкой, дизайном и цифровым миром. Этот сайт — моё личное пространство.
+                </p>
+            </div>
+        </section>
+
+        <section id="interests" class="content-section">
+            <div class="section-label">02 / INTERESTS</div>
+            <h2 data-ru="Интересы" data-en="Interests">Интересы</h2>
+
+            <div class="cards-grid">
+                <div class="glass-card">
+                    <span class="card-number">01</span>
+                    <h3>Technology</h3>
+                    <p data-ru="IT, разработка и новые технологии."
+                       data-en="IT, development and new technologies.">
+                        IT, разработка и новые технологии.
+                    </p>
+                </div>
+
+                <div class="glass-card">
+                    <span class="card-number">02</span>
+                    <h3>Music</h3>
+                    <p data-ru="Музыка, биты и музыкальная культура."
+                       data-en="Music, beats and music culture.">
+                        Музыка, биты и музыкальная культура.
+                    </p>
+                </div>
+
+                <div class="glass-card">
+                    <span class="card-number">03</span>
+                    <h3>Design</h3>
+                    <p data-ru="Визуал, стиль и цифровые проекты."
+                       data-en="Visuals, style and digital projects.">
+                        Визуал, стиль и цифровые проекты.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section id="socials" class="content-section">
+            <div class="section-label">03 / SOCIALS</div>
+            <h2 data-ru="Социальные сети" data-en="Socials">Социальные сети</h2>
+
+            <div class="social-list">
+                <a href="https://t.me/muxa1319" target="_blank" class="glass-card social-link">
+                    <span>Telegram</span>
+                    <span>@muxa1319 ↗</span>
+                </a>
+
+                <a href="https://t.me/nicotine_exe" target="_blank" class="glass-card social-link">
+                    <span>Telegram</span>
+                    <span>@nicotine_exe ↗</span>
+                </a>
+
+                <a href="https://www.tiktok.com/@muxa1316" target="_blank" class="glass-card social-link">
+                    <span>TikTok</span>
+                    <span>@muxa1316 ↗</span>
+                </a>
+            </div>
+        </section>
+
+        <section id="memories" class="content-section">
+            <div class="section-label">04 / ARCHIVE</div>
+            <h2 data-ru="Воспоминания" data-en="Memories">Воспоминания</h2>
+
+            <div id="memoriesGrid" class="memories-grid">
+                <p class="loading-text" data-ru="Загрузка..." data-en="Loading...">
+                    Загрузка...
+                </p>
+            </div>
+        </section>
+
+        <section id="contacts" class="content-section">
+            <div class="section-label">05 / CONTACTS</div>
+            <h2 data-ru="Контакты" data-en="Contacts">Контакты</h2>
+
+            <div class="glass-card">
+                <p data-ru="Связаться со мной:"
+                   data-en="Contact me:">
+                    Связаться со мной:
+                </p>
+                <a href="https://t.me/muxa1319" target="_blank">@muxa1319 ↗</a>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <span>MUXA KALASHNIKOV</span>
+        <span>THE WORLD IS MINE.</span>
+    </footer>
+
+    <button id="adminBtn" class="admin-button">ADMIN</button>
+
+    <!-- ADMIN LOGIN -->
+
+    <div id="adminModal" class="modal">
+        <div class="modal-content">
+            <button id="closeAdmin" class="modal-close">×</button>
+
+            <h2>ADMIN PANEL</h2>
+
+            <form id="loginForm">
+                <input
+                    type="email"
+                    id="adminEmail"
+                    placeholder="Email"
+                    required
+                >
+
+                <input
+                    type="password"
+                    id="adminPassword"
+                    placeholder="Password"
+                    required
+                >
+
+                <button type="submit" class="glass-button">
+                    LOGIN
+                </button>
+            </form>
+
+            <p id="loginError" class="error-message"></p>
+
+            <div id="adminDashboard" hidden>
+                <h3>Добавить воспоминание</h3>
+
+                <form id="memoryForm">
+                    <input type="text" id="memoryTitle" placeholder="Название" required>
+
+                    <textarea id="memoryBody" placeholder="Описание"></textarea>
+
+                    <input type="date" id="memoryDate">
+
+                    <input type="file" id="memoryImages" accept="image/*" multiple>
+
+                    <button type="submit" class="glass-button">
+                        СОХРАНИТЬ
+                    </button>
+                </form>
+
+                <div id="adminMemoriesList"></div>
+
+                <button id="logoutBtn" class="glass-button">
+                    ВЫЙТИ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MEMORY VIEWER -->
+
+    <div id="memoryViewer" class="modal">
+        <div class="modal-content memory-viewer-content">
+            <button id="closeViewer" class="modal-close">×</button>
+            <h2 id="viewerTitle"></h2>
+            <p id="viewerDate"></p>
+            <div id="viewerImages"></div>
+            <p id="viewerBody"></p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>

@@ -55,14 +55,10 @@ function escapeHTML(value) {
 
 function createUniqueFileName(extension) {
     const timestamp = Date.now().toString(36);
+    const randomPart = Math.random().toString(36).substring(2, 12);
 
-    const randomPart = Math.random()
-        .toString(36)
-        .substring(2, 12);
-
-    return `${timestamp}-${randomPart}.${extension}`;
+    return timestamp + "-" + randomPart + "." + extension;
 }
-
 
 // LANGUAGE
 

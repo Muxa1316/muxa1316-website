@@ -1,5 +1,6 @@
-```javascript
+// ========================================
 // SUPABASE CONFIG
+// ========================================
 
 const SUPABASE_URL = "https://abogekrwoopputiriclk.supabase.co";
 
@@ -11,7 +12,9 @@ const supabaseClient = window.supabase.createClient(
 );
 
 
+// ========================================
 // ELEMENTS
+// ========================================
 
 const adminBtn = document.getElementById("adminBtn");
 const adminModal = document.getElementById("adminModal");
@@ -37,21 +40,24 @@ const navigation = document.getElementById("navigation");
 let currentLanguage = "ru";
 
 
+// ========================================
 // HELPERS
+// ========================================
 
 function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, character => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;"
-    })[character]);
+    return String(value || "").replace(/[&<>"']/g, function(character) {
+        const entities = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        };
+
+        return entities[character];
+    });
 }
 
-
-// UNIQUE FILE NAME
-// No dependency on crypto.randomUUID()
 
 function createUniqueFileName(extension) {
     const timestamp = Date.now().toString(36);
@@ -60,208 +66,271 @@ function createUniqueFileName(extension) {
     return timestamp + "-" + randomPart + "." + extension;
 }
 
+
+// ========================================
 // LANGUAGE
+// ========================================
 
-languageBtn.addEventListener("click", () => {
-    currentLanguage = currentLanguage === "ru" ? "en" : "ru";
+if (languageBtn) {
+    languageBtn.addEventListener("click", function() {
+        currentLanguage = currentLanguage === "ru" ? "en" : "ru";
 
-    languageBtn.textContent =
-        currentLanguage === "ru" ? "EN" : "RU";
+        languageBtn.textContent = currentLanguage === "ru" ? "EN" : "RU";
 
-    document.documentElement.lang = currentLanguage;
+        document.documentElement.lang = currentLanguage;
 
-    document.querySelectorAll("[data-ru][data-en]").forEach(element => {
-        element.textContent = element.dataset[currentLanguage];
+        document.querySelectorAll("[data-ru][data-en]").forEach(function(element) {
+            element.textContent = element.dataset[currentLanguage];
+        });
     });
-});
-
-
-// MENU
-
-menuBtn.addEventListener("click", () => {
-    navigation.classList.toggle("active");
-});
-
-navigation.querySelectorAll("a").forEach(link => {
-    link.addEventListener("click", () => {
-        navigation.classList.remove("active");
-    });
-});
-
-
-// ADMIN MODAL
-
-adminBtn.addEventListener("click", () => {
-    adminModal.classList.add("active");
-});
-
-closeAdmin.addEventListener("click", () => {
-    adminModal.classList.remove("active");
-});
-
-adminModal.addEventListener("click", event => {
-    if (event.target === adminModal) {
-        adminModal.classList.remove("active");
-    }
-});
-
-
-// ADMIN CHECK
-
-async function verifyAdmin() {
-    const { data, error } = await supabaseClient.rpc("is_admin");
-
-    if (error) {
-        throw error;
-    }
-
-    return data === true;
 }
 
 
-// LOGIN
+// ========================================
+// MENU
+// ========================================
 
-loginForm.addEventListener("submit", async event => {
-    event.preventDefault();
+if (menuBtn && navigation) {
+    menuBtn.addEventListener("click", function() {
+        navigation.classList.toggle("active");
+    });
 
-    loginError.textContent = "Проверка...";
-
-    const email = document.getElementById("adminEmail").value.trim();
-    const password = document.getElementById("adminPassword").value;
-
-    try {
-        const { error } = await supabaseClient.auth.signInWithPassword({
-            email,
-            password
+    navigation.querySelectorAll("a").forEach(function(link) {
+        link.addEventListener("click", function() {
+            navigation.classList.remove("active");
         });
+    });
+}
 
-        if (error) throw error;
 
-        const isAdmin = await verifyAdmin();
+// ========================================
+// ADMIN MODAL
+// ========================================
 
-        if (!isAdmin) {
-            await supabaseClient.auth.signOut();
+if (adminBtn && adminModal) {
+    adminBtn.addEventListener("click", function() {
+        adminModal.classList.add("active");
+    });
+}
 
-            throw new Error("У этого аккаунта нет прав администратора.");
+if (closeAdmin && adminModal) {
+    closeAdmin.addEventListener("click", function() {
+        adminModal.classList.remove("active");
+    });
+}
+
+if (adminModal) {
+    adminModal.addEventListener("click", function(event) {
+        if (event.target === adminModal) {
+            adminModal.classList.remove("active");
         }
+    });
+}
 
-        loginError.textContent = "";
 
-        loginForm.hidden = true;
-        adminDashboard.hidden = false;
+// ========================================
+// ADMIN CHECK
+// ========================================
 
-        await loadAdminMemories();
+async function verifyAdmin() {
+    const result = await supabaseClient.rpc("is_admin");
 
-    } catch (error) {
-        loginError.textContent = error.message;
+    if (result.error) {
+        throw result.error;
     }
-});
+
+    return result.data === true;
+}
 
 
+// ========================================
+// LOGIN
+// ========================================
+
+if (loginForm) {
+    loginForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        loginError.textContent = "Проверка...";
+
+        const email = document.getElementById("adminEmail").value.trim();
+        const password = document.getElementById("adminPassword").value;
+
+        try {
+            const result = await supabaseClient.auth.signInWithPassword({
+                email: email,
+                password: password
+            });
+
+            if (result.error) {
+                throw result.error;
+            }
+
+            const isAdmin = await verifyAdmin();
+
+            if (!isAdmin) {
+                await supabaseClient.auth.signOut();
+
+                throw new Error("У этого аккаунта нет прав администратора.");
+            }
+
+            loginError.textContent = "";
+
+            loginForm.hidden = true;
+            adminDashboard.hidden = false;
+
+            await loadAdminMemories();
+
+        } catch (error) {
+            loginError.textContent = error.message;
+        }
+    });
+}
+
+
+// ========================================
 // LOGOUT
+// ========================================
 
-logoutBtn.addEventListener("click", async () => {
-    await supabaseClient.auth.signOut();
+if (logoutBtn) {
+    logoutBtn.addEventListener("click", async function() {
+        await supabaseClient.auth.signOut();
 
-    loginForm.hidden = false;
-    adminDashboard.hidden = true;
+        loginForm.hidden = false;
+        adminDashboard.hidden = true;
 
-    loginForm.reset();
+        loginForm.reset();
 
-    loginError.textContent = "Вы вышли из аккаунта.";
-});
+        loginError.textContent = "Вы вышли из аккаунта.";
+    });
+}
 
 
-// LOAD PUBLIC MEMORIES
+// ========================================
+// LOAD MEMORIES
+// ========================================
 
 async function loadMemories() {
+    if (!memoriesGrid) return;
+
     memoriesGrid.innerHTML = "";
 
-    const { data, error } = await supabaseClient
+    const result = await supabaseClient
         .from("memories")
         .select("*")
         .order("sort_order", { ascending: true })
         .order("created_at", { ascending: false });
 
-    if (error) {
-        memoriesGrid.innerHTML = `
-            <p class="loading-text">
-                Ошибка загрузки: ${escapeHTML(error.message)}
-            </p>
-        `;
+    if (result.error) {
+        const message = document.createElement("p");
+
+        message.className = "loading-text";
+        message.textContent = "Ошибка загрузки: " + result.error.message;
+
+        memoriesGrid.appendChild(message);
         return;
     }
+
+    const data = result.data;
 
     if (!data || data.length === 0) {
-        memoriesGrid.innerHTML = `
-            <p class="loading-text">Пока здесь ничего нет.</p>
-        `;
+        const message = document.createElement("p");
+
+        message.className = "loading-text";
+        message.textContent = "Пока здесь ничего нет.";
+
+        memoriesGrid.appendChild(message);
         return;
     }
 
-    data.forEach(memory => {
+    data.forEach(function(memory) {
         const card = document.createElement("div");
 
         card.className = "glass-card memory-card";
 
-        const image = memory.image_urls?.[0];
+        const imageUrl = memory.image_urls && memory.image_urls[0];
 
-        card.innerHTML = `
-            ${image ? `<img src="${escapeHTML(image)}" alt="">` : ""}
-            <h3>${escapeHTML(memory.title)}</h3>
-            <p>${escapeHTML(memory.memory_date || "")}</p>
-        `;
+        if (imageUrl) {
+            const image = document.createElement("img");
 
-        card.addEventListener("click", () => openMemory(memory));
+            image.src = imageUrl;
+            image.alt = "";
+
+            card.appendChild(image);
+        }
+
+        const title = document.createElement("h3");
+
+        title.textContent = memory.title || "";
+
+        const date = document.createElement("p");
+
+        date.textContent = memory.memory_date || "";
+
+        card.appendChild(title);
+        card.appendChild(date);
+
+        card.addEventListener("click", function() {
+            openMemory(memory);
+        });
 
         memoriesGrid.appendChild(card);
     });
 }
 
 
+// ========================================
 // OPEN MEMORY
+// ========================================
 
 function openMemory(memory) {
-    document.getElementById("viewerTitle").textContent =
-        memory.title || "";
+    document.getElementById("viewerTitle").textContent = memory.title || "";
 
-    document.getElementById("viewerDate").textContent =
-        memory.memory_date || "";
+    document.getElementById("viewerDate").textContent = memory.memory_date || "";
 
-    document.getElementById("viewerBody").textContent =
-        memory.body || "";
+    document.getElementById("viewerBody").textContent = memory.body || "";
 
     const images = document.getElementById("viewerImages");
 
     images.innerHTML = "";
 
-    (memory.image_urls || []).forEach(url => {
-        const img = document.createElement("img");
+    const imageUrls = memory.image_urls || [];
 
-        img.src = url;
-        img.alt = memory.title || "Memory";
+    imageUrls.forEach(function(url) {
+        const image = document.createElement("img");
 
-        images.appendChild(img);
+        image.src = url;
+        image.alt = memory.title || "Memory";
+
+        images.appendChild(image);
     });
 
     memoryViewer.classList.add("active");
 }
 
 
-// CLOSE VIEWER
+// ========================================
+// CLOSE MEMORY
+// ========================================
 
-closeViewer.addEventListener("click", () => {
-    memoryViewer.classList.remove("active");
-});
-
-memoryViewer.addEventListener("click", event => {
-    if (event.target === memoryViewer) {
+if (closeViewer && memoryViewer) {
+    closeViewer.addEventListener("click", function() {
         memoryViewer.classList.remove("active");
-    }
-});
+    });
+}
+
+if (memoryViewer) {
+    memoryViewer.addEventListener("click", function(event) {
+        if (event.target === memoryViewer) {
+            memoryViewer.classList.remove("active");
+        }
+    });
+}
 
 
+// ========================================
 // UPLOAD IMAGES
+// ========================================
 
 async function uploadImages(files) {
     const urls = [];
@@ -276,125 +345,131 @@ async function uploadImages(files) {
             throw new Error("Размер изображения не должен превышать 10 МБ.");
         }
 
-        const extension = file.name.split(".").pop().toLowerCase();
-
-        // FIXED: no crypto.randomUUID()
+        const parts = file.name.split(".");
+        const extension = parts.length > 1 ? parts.pop().toLowerCase() : "jpg";
 
         const fileName = createUniqueFileName(extension);
 
-        const { error } = await supabaseClient.storage
+        const uploadResult = await supabaseClient.storage
             .from("memories")
             .upload(fileName, file);
 
-        if (error) {
-            throw error;
+        if (uploadResult.error) {
+            throw uploadResult.error;
         }
 
-        const { data } = supabaseClient.storage
+        const publicResult = supabaseClient.storage
             .from("memories")
             .getPublicUrl(fileName);
 
-        urls.push(data.publicUrl);
+        urls.push(publicResult.data.publicUrl);
     }
 
     return urls;
 }
 
 
+// ========================================
 // ADD MEMORY
+// ========================================
 
-memoryForm.addEventListener("submit", async event => {
-    event.preventDefault();
+if (memoryForm) {
+    memoryForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
 
-    const button = memoryForm.querySelector("button[type='submit']");
+        const button = memoryForm.querySelector("button[type='submit']");
 
-    button.disabled = true;
-    button.textContent = "СОХРАНЕНИЕ...";
+        button.disabled = true;
+        button.textContent = "СОХРАНЕНИЕ...";
 
-    try {
-        const title = document.getElementById("memoryTitle").value.trim();
+        try {
+            const title = document.getElementById("memoryTitle").value.trim();
 
-        const body = document.getElementById("memoryBody").value.trim();
+            const body = document.getElementById("memoryBody").value.trim();
 
-        const date = document.getElementById("memoryDate").value;
+            const date = document.getElementById("memoryDate").value;
 
-        const files = document.getElementById("memoryImages").files;
+            const files = document.getElementById("memoryImages").files;
 
-        const imageUrls = await uploadImages(files);
+            const imageUrls = await uploadImages(files);
 
-        const { error } = await supabaseClient
-            .from("memories")
-            .insert({
-                title: title,
-                body: body,
-                memory_date: date || null,
-                image_urls: imageUrls
-            });
+            const result = await supabaseClient
+                .from("memories")
+                .insert({
+                    title: title,
+                    body: body,
+                    memory_date: date || null,
+                    image_urls: imageUrls
+                });
 
-        if (error) {
-            throw error;
+            if (result.error) {
+                throw result.error;
+            }
+
+            memoryForm.reset();
+
+            await loadMemories();
+            await loadAdminMemories();
+
+            alert("Воспоминание добавлено!");
+
+        } catch (error) {
+            alert("Ошибка: " + error.message);
+
+        } finally {
+            button.disabled = false;
+            button.textContent = "СОХРАНИТЬ";
         }
-
-        memoryForm.reset();
-
-        await loadMemories();
-        await loadAdminMemories();
-
-        alert("Воспоминание добавлено!");
-
-    } catch (error) {
-        alert("Ошибка: " + error.message);
-
-    } finally {
-        button.disabled = false;
-        button.textContent = "СОХРАНИТЬ";
-    }
-});
+    });
+}
 
 
-// ADMIN MEMORIES LIST
+// ========================================
+// ADMIN MEMORIES
+// ========================================
 
 async function loadAdminMemories() {
+    if (!adminMemoriesList) return;
+
     adminMemoriesList.innerHTML = "Загрузка...";
 
-    const { data, error } = await supabaseClient
+    const result = await supabaseClient
         .from("memories")
         .select("id, title")
         .order("created_at", { ascending: false });
 
-    if (error) {
-        adminMemoriesList.textContent = error.message;
+    if (result.error) {
+        adminMemoriesList.textContent = result.error.message;
         return;
     }
 
     adminMemoriesList.innerHTML = "";
 
-    data.forEach(memory => {
+    result.data.forEach(function(memory) {
         const item = document.createElement("div");
 
         item.className = "admin-memory-item";
 
         const title = document.createElement("span");
 
-        title.textContent = memory.title;
+        title.textContent = memory.title || "Без названия";
 
         const deleteButton = document.createElement("button");
 
         deleteButton.textContent = "УДАЛИТЬ";
 
-        deleteButton.addEventListener("click", async () => {
-
+        deleteButton.addEventListener("click", async function() {
             if (!confirm("Удалить это воспоминание?")) {
                 return;
             }
 
-            const { error } = await supabaseClient
+            const deleteResult = await supabaseClient
                 .from("memories")
                 .delete()
                 .eq("id", memory.id);
 
-            if (error) {
-                alert(error.message);
+            if (deleteResult.error) {
+                alert(deleteResult.error.message);
                 return;
             }
 
@@ -402,49 +477,46 @@ async function loadAdminMemories() {
             await loadAdminMemories();
         });
 
-        item.append(title, deleteButton);
+        item.appendChild(title);
+        item.appendChild(deleteButton);
 
         adminMemoriesList.appendChild(item);
     });
 }
 
 
+// ========================================
 // INITIALIZATION
+// ========================================
 
 async function initialize() {
-
     await loadMemories();
 
-    const { data } = await supabaseClient.auth.getSession();
+    const result = await supabaseClient.auth.getSession();
 
-    if (data.session) {
-
+    if (result.data && result.data.session) {
         try {
             const isAdmin = await verifyAdmin();
 
             if (isAdmin) {
-
                 loginForm.hidden = true;
                 adminDashboard.hidden = false;
 
                 await loadAdminMemories();
 
             } else {
-
                 await supabaseClient.auth.signOut();
-
             }
 
         } catch (error) {
-
             console.error("Admin verification:", error);
-
         }
     }
 }
 
 
+// ========================================
 // START
+// ========================================
 
 initialize();
-```
